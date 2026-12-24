@@ -1,8 +1,6 @@
-Forest Airdrop — Fabric mod source.
-Minecraft 1.21.11 / Fabric / Java 21.
+Forest Airdrop — Fabric source project
+Target: Minecraft Java 1.21.11, Fabric, Java 21.
 
-GitHub Actions explicitly installs Gradle 9.2.1, then runs:
-gradle build --no-daemon --stacktrace
-
-After a successful GitHub Actions run, download the Forest-Airdrop-JAR artifact.
-This ZIP is source code, not the compiled JAR.
+GitHub Actions installs Gradle 9.2.1 explicitly and runs a clean build.
+Upload the CONTENTS of this folder to the repository root, not the enclosing folder.
+A successful run uploads the compiled JAR as the Forest-Airdrop-JAR artifact.

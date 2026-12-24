@@ -118,7 +118,8 @@ public class ForestAirdropScreenHandler extends ScreenHandler {
     @Override
     public boolean canUse(PlayerEntity player) {
         if (world == null) return true;
-        return world.getBlockEntity(pos) == barrelInventory
+        return world.getBlockEntity(pos) instanceof BarrelBlockEntity barrel
+            && ForestAirdrop.isAirdropBarrel(barrel)
             && player.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0;
     }
 }
