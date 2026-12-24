@@ -9,6 +9,7 @@ import net.minecraft.block.entity.BarrelBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -65,7 +66,7 @@ public class ForestAirdrop implements ModInitializer {
             if (!(world.getBlockEntity(pos) instanceof BarrelBlockEntity barrel)) return ActionResult.PASS;
             if (!isAirdropBarrel(barrel)) return ActionResult.PASS;
 
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 player.openHandledScreen(new SimpleNamedScreenHandlerFactory(
                     (syncId, inventory, user) ->
                         new ForestAirdropScreenHandler(syncId, inventory, barrel, pos, world),
@@ -76,25 +77,37 @@ public class ForestAirdrop implements ModInitializer {
         });
     }
 
+    private static final int UPGRADE_MARKER_SLOT = 26;
+    private static final String UPGRADE_MARKER_PREFIX = "ForestAirdrop#";
+
+    private static Text getUpgradeMarkerName(BarrelBlockEntity barrel) {
+        ItemStack marker = barrel.getStack(UPGRADE_MARKER_SLOT);
+        if (!marker.isOf(Items.PAPER)) return null;
+        return marker.get(DataComponentTypes.CUSTOM_NAME);
+    }
+
     public static boolean isAirdropBarrel(BarrelBlockEntity barrel) {
-        Text name = barrel.getCustomName();
-        return name != null && name.getString().startsWith("ForestAirdrop#");
+        Text name = getUpgradeMarkerName(barrel);
+        return name != null && name.getString().startsWith(UPGRADE_MARKER_PREFIX);
     }
 
     public static int getUpgradeLevel(BarrelBlockEntity barrel) {
-        Text name = barrel.getCustomName();
+        Text name = getUpgradeMarkerName(barrel);
         if (name == null) return 0;
         try {
             return Math.max(0, Math.min(3,
-                Integer.parseInt(name.getString().substring("ForestAirdrop#".length()))));
+                Integer.parseInt(name.getString().substring(UPGRADE_MARKER_PREFIX.length()))));
         } catch (Exception ignored) {
             return 0;
         }
     }
 
     public static void setUpgradeLevel(BarrelBlockEntity barrel, int level) {
-        // The hidden custom name stores the level in the barrel's own saved data.
-        barrel.setCustomName(Text.literal("ForestAirdrop#" + Math.max(0, Math.min(3, level))));
+        // Slot 26 is reserved and hidden from the player; its named paper stores the saved level.
+        ItemStack marker = new ItemStack(Items.PAPER);
+        marker.set(DataComponentTypes.CUSTOM_NAME,
+            Text.literal(UPGRADE_MARKER_PREFIX + Math.max(0, Math.min(3, level))));
+        barrel.setStack(UPGRADE_MARKER_SLOT, marker);
         barrel.markDirty();
     }
 
@@ -128,7 +141,7 @@ public class ForestAirdrop implements ModInitializer {
                 if (world.getBlockEntity(site.barrelPos) instanceof BarrelBlockEntity barrel
                     && isAirdropBarrel(barrel)) {
                     List<Integer> emptySlots = new ArrayList<>();
-                    for (int slot = 0; slot < barrel.size(); slot++) {
+                    for (int slot = 0; slot < UPGRADE_MARKER_SLOT; slot++) {
                         if (barrel.getStack(slot).isEmpty()) emptySlots.add(slot);
                     }
                     if (!emptySlots.isEmpty()) {

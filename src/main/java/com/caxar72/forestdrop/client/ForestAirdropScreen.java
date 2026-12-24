@@ -2,6 +2,7 @@ package com.caxar72.forestdrop.client;
 
 import com.caxar72.forestdrop.ForestAirdropScreenHandler;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.text.Text;
@@ -84,7 +85,10 @@ public class ForestAirdropScreen extends HandledScreen<ForestAirdropScreenHandle
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         if (button == 0 && panelOpen) {
             int x = (width - backgroundWidth) / 2;
             int y = (height - backgroundHeight) / 2;
@@ -98,6 +102,6 @@ public class ForestAirdropScreen extends HandledScreen<ForestAirdropScreenHandle
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 }
