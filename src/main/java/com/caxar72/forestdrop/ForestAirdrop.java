@@ -93,7 +93,8 @@ public class ForestAirdrop implements ModInitializer {
         @Override
         public ActionResult useOnBlock(ItemUsageContext context) {
             World world = context.getWorld();
-            if (world.isClient) return ActionResult.SUCCESS;
+        if (world.isClient()) return ActionResult.SUCCESS;
+            
 
             BlockPos center = context.getBlockPos().offset(context.getSide());
             ServerWorld serverWorld = (ServerWorld) world;
