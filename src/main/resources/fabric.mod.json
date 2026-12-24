@@ -3,13 +3,14 @@
   "id": "forest_airdrop",
   "version": "${version}",
   "name": "Forest Airdrop",
-  "description": "A deployable forest clearing with a mossy area and rare loot every 10 seconds.",
+  "description": "A forest airdrop with a mossy custom barrel menu and sacrifice-based armor upgrades.",
   "authors": ["caxar72"],
   "contact": {},
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.caxar72.forestdrop.ForestAirdrop"]
+    "main": ["com.caxar72.forestdrop.ForestAirdrop"],
+    "client": ["com.caxar72.forestdrop.client.ForestAirdropClient"]
   },
   "depends": {
     "fabricloader": ">=0.18.1",
