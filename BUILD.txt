@@ -1,4 +1,4 @@
-Forest Airdrop 1.0.1
-Minecraft 1.21.11 / Fabric / Java 21
-Build with: gradle build
-Output: build/libs/forest-airdrop-1.0.1.jar
+Forest Airdrop — полный проект с моховым меню бочки и улучшениями брони.
+Minecraft 1.21.11 / Fabric / Java 21.
+Сборка: gradle build --no-daemon
+GitHub Actions автоматически собирает JAR после загрузки файлов в репозиторий.
