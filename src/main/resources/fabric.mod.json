@@ -1,15 +1,20 @@
 {
   "schemaVersion": 1,
-  "id": "blocksvisuals",
+  "id": "forest_airdrop",
   "version": "${version}",
-  "name": "Blocks Visuals",
-  "description": "Современное клиентское меню визуальных настроек для Minecraft.",
-  "authors": ["Blocks Visuals Team"],
-  "environment": "client",
-  "entrypoints": { "client": ["ru.blocksvisuals.BlocksVisualsClient"] },
+  "name": "Forest Airdrop",
+  "description": "A forest airdrop with a mossy custom barrel menu and sacrifice-based armor upgrades.",
+  "authors": ["caxar72"],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.caxar72.forestdrop.ForestAirdrop"],
+    "client": ["com.caxar72.forestdrop.client.ForestAirdropClient"]
+  },
   "depends": {
     "fabricloader": ">=0.18.1",
-    "minecraft": "~1.21.11",
+    "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
   }

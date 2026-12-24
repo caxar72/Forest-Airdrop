@@ -1,4 +1,8 @@
-Forest Airdrop — полный проект с моховым меню бочки и улучшениями брони.
+Forest Airdrop — Fabric mod source.
 Minecraft 1.21.11 / Fabric / Java 21.
-Сборка: gradle build --no-daemon
-GitHub Actions автоматически собирает JAR после загрузки файлов в репозиторий.
+
+GitHub Actions explicitly installs Gradle 9.2.1, then runs:
+gradle build --no-daemon --stacktrace
+
+After a successful GitHub Actions run, download the Forest-Airdrop-JAR artifact.
+This ZIP is source code, not the compiled JAR.
