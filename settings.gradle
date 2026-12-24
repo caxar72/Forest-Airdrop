@@ -5,6 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-
 rootProject.name = 'Forest-Airdrop'
-

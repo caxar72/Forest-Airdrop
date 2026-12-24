@@ -3,7 +3,7 @@
   "id": "forest_airdrop",
   "version": "${version}",
   "name": "Forest Airdrop",
-  "description": "A deployable forest clearing with a barrel that receives random loot every 10 seconds.",
+  "description": "A deployable forest clearing with a mossy area and rare loot every 10 seconds.",
   "authors": ["caxar72"],
   "contact": {},
   "license": "MIT",

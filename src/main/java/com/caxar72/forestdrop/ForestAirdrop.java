@@ -30,6 +30,7 @@ import java.util.List;
 public class ForestAirdrop implements ModInitializer {
     public static final String MOD_ID = "forest_airdrop";
     private static final Identifier ITEM_ID = Identifier.of(MOD_ID, "forest_airdrop");
+
     public static final Item FOREST_AIRDROP = Registry.register(
         Registries.ITEM,
         ITEM_ID,
@@ -39,6 +40,21 @@ public class ForestAirdrop implements ModInitializer {
     );
 
     private static final List<DropSite> ACTIVE_SITES = new ArrayList<>();
+
+    // Curated rare loot. Repeated entries make common rewards more likely,
+    // while netherite and totems remain deliberately rare.
+    private static final List<Item> LOOT = List.of(
+        Items.DIAMOND, Items.DIAMOND, Items.DIAMOND,
+        Items.EMERALD, Items.EMERALD,
+        Items.GOLD_INGOT, Items.GOLD_INGOT,
+        Items.DIAMOND_BLOCK,
+        Items.ENCHANTED_GOLDEN_APPLE,
+        Items.TOTEM_OF_UNDYING,
+        Items.NETHERITE_INGOT,
+        Items.ANCIENT_DEBRIS,
+        Items.HEART_OF_THE_SEA,
+        Items.ECHO_SHARD
+    );
 
     @Override
     public void onInitialize() {
@@ -54,17 +70,21 @@ public class ForestAirdrop implements ModInitializer {
                 it.remove();
                 continue;
             }
+
             site.ticks++;
-            if (site.ticks >= 200) {
+            if (site.ticks >= 200) { // 10 seconds at 20 ticks per second
                 site.ticks = 0;
                 if (world.getBlockEntity(site.barrelPos) instanceof BarrelBlockEntity barrel) {
-                    List<Item> loot = Registries.ITEM.stream()
-                        .filter(item -> item != Items.AIR)
-                        .toList();
-                    if (!loot.isEmpty()) {
-                        Item item = loot.get(world.random.nextInt(loot.size()));
-                        int slot = world.random.nextInt(barrel.size());
-                        barrel.setStack(slot, new ItemStack(item));
+                    List<Integer> emptySlots = new ArrayList<>();
+                    for (int slot = 0; slot < barrel.size(); slot++) {
+                        if (barrel.getStack(slot).isEmpty()) emptySlots.add(slot);
+                    }
+
+                    // Never overwrite or destroy loot already in the barrel.
+                    if (!emptySlots.isEmpty()) {
+                        int slot = emptySlots.get(world.random.nextInt(emptySlots.size()));
+                        Item item = LOOT.get(world.random.nextInt(LOOT.size()));
+                        barrel.setStack(slot, new ItemStack(item, 1));
                         barrel.markDirty();
                         world.updateListeners(site.barrelPos, world.getBlockState(site.barrelPos),
                             world.getBlockState(site.barrelPos), Block.NOTIFY_ALL);
@@ -93,13 +113,11 @@ public class ForestAirdrop implements ModInitializer {
         @Override
         public ActionResult useOnBlock(ItemUsageContext context) {
             World world = context.getWorld();
-        if (world.isClient()) return ActionResult.SUCCESS;
-            
+            if (world.isClient()) return ActionResult.SUCCESS;
 
             BlockPos center = context.getBlockPos().offset(context.getSide());
-            ServerWorld serverWorld = (ServerWorld) world;
 
-            // 10x10 clearing, with the barrel in the center.
+            // Create a 10x10 grassy clearing with flowers.
             for (int x = -5; x < 5; x++) {
                 for (int z = -5; z < 5; z++) {
                     BlockPos ground = center.add(x, -1, z);
@@ -118,6 +136,19 @@ public class ForestAirdrop implements ModInitializer {
             }
 
             world.setBlockState(center, Blocks.BARREL.getDefaultState(), Block.NOTIFY_ALL);
+
+            // Mossy decoration around the barrel base (the barrel itself stays usable).
+            BlockPos[] mossPositions = {
+                center.add(1, 0, 0), center.add(-1, 0, 0),
+                center.add(0, 0, 1), center.add(0, 0, -1)
+            };
+            for (BlockPos mossPos : mossPositions) {
+                BlockPos mossGround = mossPos.down();
+                if (world.getBlockState(mossGround).isSolidBlock(world, mossGround)) {
+                    world.setBlockState(mossPos, Blocks.MOSS_CARPET.getDefaultState(), Block.NOTIFY_ALL);
+                }
+            }
+
             if (world.getBlockEntity(center) instanceof BarrelBlockEntity barrel) {
                 barrel.clear();
                 ACTIVE_SITES.add(new DropSite(world.getRegistryKey(), center));
@@ -128,6 +159,7 @@ public class ForestAirdrop implements ModInitializer {
             if (player != null && !player.getAbilities().creativeMode) {
                 context.getStack().decrement(1);
             }
+
             world.playSound(null, center, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
                 SoundCategory.BLOCKS, 1.0f, 1.2f);
             return ActionResult.SUCCESS;
