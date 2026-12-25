@@ -83,9 +83,10 @@ public class ForestHouseItem extends Item {
             Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
         world.setBlockState(base.add(0, 2, -2),
             Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
-
+ForestHouseManager.registerHouse(base);
         if (!player.getAbilities().creativeMode) {
             context.getStack().decrement(1);
+            
         }
 
         return ActionResult.SUCCESS;
