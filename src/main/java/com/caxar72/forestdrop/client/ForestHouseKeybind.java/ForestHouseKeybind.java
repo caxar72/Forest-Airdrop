@@ -1,35 +1,44 @@
-package com.caxar72.forestdrop.client;
+package com.caxar72.forestdrop;
 
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.util.Identifier;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.util.math.BlockPos;
+import java.util.HashMap;
+import java.util.Map;
 
-public class ForestHouseKeybind {
+public class ForestHouseManager {
 
-    private static KeyBinding openHouseMenu;
+    private static final Map<BlockPos, Integer> HOUSE_LEVELS =
+            new HashMap<>();
 
-    public static void register() {
-        KeyBinding.Category category =
-            new KeyBinding.Category(Identifier.of("forest_airdrop", "house"));
+    public static void registerHouse(BlockPos pos) {
+        HOUSE_LEVELS.put(pos.toImmutable(), 1);
+    }
 
-        openHouseMenu = KeyBindingHelper.registerKeyBinding(
-            new KeyBinding(
-                "key.forest_airdrop.house_menu",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_G,
-                category
-            )
-        );
+    public static int getLevel(BlockPos pos) {
+        return HOUSE_LEVELS.getOrDefault(pos, 1);
+    }
 
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openHouseMenu.wasPressed()) {
-                if (client.player != null) {
-                    client.setScreen(new ForestHouseScreen());
-                }
+    public static boolean upgrade(BlockPos pos) {
+        int level = getLevel(pos);
+
+        if (level >= 4) return false;
+
+        HOUSE_LEVELS.put(pos.toImmutable(), level + 1);
+        return true;
+    }
+
+    public static BlockPos getNearestHouse(BlockPos from, int radius) {
+        BlockPos nearest = null;
+        double bestDistance = (double) radius * radius;
+
+        for (BlockPos pos : HOUSE_LEVELS.keySet()) {
+            double distance = pos.getSquaredDistance(from);
+
+            if (distance <= bestDistance) {
+                bestDistance = distance;
+                nearest = pos;
             }
-        });
+        }
+
+        return nearest;
     }
 }
