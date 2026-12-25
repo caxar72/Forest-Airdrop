@@ -1,13 +1,32 @@
 package com.caxar72.forestdrop.client;
 
+import com.caxar72.forestdrop.ForestHouseManager;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 
 public class ForestHouseScreen extends Screen {
 
-    public ForestHouseScreen() {
+    private final BlockPos housePos;
+
+    public ForestHouseScreen(BlockPos housePos) {
         super(Text.literal("Улучшение дома"));
+        this.housePos = housePos;
+    }
+
+    @Override
+    protected void init() {
+        int centerX = this.width / 2;
+
+        addDrawableChild(ButtonWidget.builder(
+            Text.literal("Улучшить дом"),
+            button -> {
+                ForestHouseManager.upgrade(housePos);
+                this.init(this.client, this.width, this.height);
+            }
+        ).dimensions(centerX - 70, this.height / 2 + 15, 140, 25).build());
     }
 
     @Override
@@ -18,38 +37,17 @@ public class ForestHouseScreen extends Screen {
         int centerY = this.height / 2;
 
         context.fill(centerX - 110, centerY - 85,
-                     centerX + 110, centerY + 85, 0xEE183323);
+                     centerX + 110, centerY + 75, 0xEE183323);
 
         context.drawCenteredTextWithShadow(
-            this.textRenderer,
-            "УЛУЧШЕНИЕ ДОМА",
-            centerX,
-            centerY - 70,
-            0xFFFFFF
+            textRenderer, "УЛУЧШЕНИЕ ДОМА",
+            centerX, centerY - 65, 0xFFFFFF
         );
 
         context.drawCenteredTextWithShadow(
-            this.textRenderer,
-            "Уровень 1 / 4",
-            centerX,
-            centerY - 35,
-            0xA8E6B0
-        );
-
-        context.drawCenteredTextWithShadow(
-            this.textRenderer,
-            "Скоро: улучшение внешнего вида",
-            centerX,
-            centerY + 5,
-            0xFFFFFF
-        );
-
-        context.drawCenteredTextWithShadow(
-            this.textRenderer,
-            "Нажми ESC, чтобы закрыть",
-            centerX,
-            centerY + 65,
-            0xAAAAAA
+            textRenderer,
+            "Уровень " + ForestHouseManager.getLevel(housePos) + " / 4",
+            centerX, centerY - 25, 0xA8E6B0
         );
 
         super.render(context, mouseX, mouseY, delta);
