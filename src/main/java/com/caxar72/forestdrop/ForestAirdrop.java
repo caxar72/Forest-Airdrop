@@ -34,7 +34,16 @@ import java.util.Iterator;
 import java.util.List;
 
 public class ForestAirdrop implements ModInitializer {
-    public static final String MOD_ID = "forest_airdrop";
+    public static final String MOD_ID = "forest_airdrop";private static final Identifier HOUSE_ITEM_ID =
+    Identifier.of(MOD_ID, "forest_house");
+
+public static final Item FOREST_HOUSE = Registry.register(
+    Registries.ITEM,
+    HOUSE_ITEM_ID,
+    new ForestHouseItem(new Item.Settings()
+        .maxCount(1)
+        .registryKey(RegistryKey.of(RegistryKeys.ITEM, HOUSE_ITEM_ID)))
+);
     private static final Identifier ITEM_ID = Identifier.of(MOD_ID, "forest_airdrop");
 
     public static final Item FOREST_AIRDROP = Registry.register(
