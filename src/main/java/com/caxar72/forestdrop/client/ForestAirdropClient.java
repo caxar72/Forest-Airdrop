@@ -8,5 +8,6 @@ public class ForestAirdropClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         HandledScreens.register(ForestAirdrop.BARREL_SCREEN, ForestAirdropScreen::new);
+        ForestHouseKeybind.register();
     }
 }
