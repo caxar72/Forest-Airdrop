@@ -41,6 +41,7 @@ public class ForestHouseKeybind {
                     );
                 } else {
                     client.setScreen(new ForestHouseScreen());
+                    
                 }
             }
         });
