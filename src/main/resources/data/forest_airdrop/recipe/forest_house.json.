@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "   ",
+    "PPP"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:oak_stairs"
+    },
+    "P": {
+      "item": "minecraft:oak_planks"
+    }
+  },
+  "result": {
+    "id": "forest_airdrop:forest_house",
+    "count": 1
+  }
+}
